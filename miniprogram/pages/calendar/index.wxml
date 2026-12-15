@@ -1,9 +1,27 @@
 <view class="page"><view class="title">收息日历</view>
 <view class="pill {{filter===index?'active':''}}" wx:for="{{tabs}}" wx:key="*this" data-i="{{index}}" bindtap="filter">{{item}}</view>
-<view class="card sub">本年及上年未结款项 · 税后 CNY。除息仅标记资格，派息日待定时暂列在除息日。点击收款项确认实际金额。</view>
+<view class="card sub">本年、上年未结及历史实收 · 税后 CNY。除息仅标记资格，派息日待定时暂列在除息日。推算按上年期次匹配，特别股息或停派可手动排除。</view>
 <view class="empty" wx:if="{{!events.length}}">暂无相关收息记录</view>
 <view class="card row" wx:for="{{events}}" wx:key="uid">
- <view><view class="sub">{{item.date}} · {{item.type}}</view><view class="bold">{{item.name}}</view><text class="warn" wx:if="{{item.estimate}}">推算或日期待定</text></view>
+ <view><view class="sub">{{item.date}} · {{item.type}} {{item.special?"特别股息":""}}</view><view class="bold">{{item.name}}</view><text class="warn" wx:if="{{item.estimate}}">{{item.excluded?"已排除":"按上年推算"}}</text></view>
  <view class="right"><view class="green">{{item.paid?'已收':'预计'}} ¥ {{item.amount}}</view>
- <button wx:if="{{item.can}}" bindtap="mark" data-i="{{index}}">{{item.paid?'撤销':'确认收款'}}</button></view>
+ <button wx:if="{{item.can&&item.estimate}}" data-i="{{index}}" bindtap="skip">{{item.excluded?"恢复":"排除"}}</button> <button wx:if="{{item.can&&!item.excluded}}" bindtap="mark" data-i="{{index}}">{{item.paid?'查看实收':'确认收款'}}</button></view>
 </view></view>
+<view class="mask" wx:if="{{x}}"><scroll-view class="sheet" scroll-y><view class="pad">
+<view class="row"><view class="bold">{{x.name}} · {{x.type}}</view><button bindtap="close">关闭</button></view>
+<view class="hero"><view class="sub">税后实收 · CNY</view><view class="big">¥ {{result}}</view><view class="sub">原记录 ¥ {{x.amount}}</view></view>
+<view wx:if="{{x.paid&&!x.receipt.currency}}" class="warn">旧记录只保存净额，以下明细按当前数据预填。</view>
+实际到账日<picker mode="date" value="{{form.date}}" end="{{today}}" data-k="date" bindchange="edit"><view class="field">{{form.date}} ▾</view></picker>
+实收人民币（可直接填写）<input type="digit" data-k="amount" bindinput="edit" value="{{manual?form.amount:''}}" placeholder="自动折算 {{calculated}}"/>
+<button bindtap="expand">{{expanded?'收起':'核对'}}税费和汇率 · {{form.currency}}</button>
+<view wx:if="{{expanded}}">
+<view class="sub" wx:if="{{x.count}}">{{x.count}} 份 × {{x.unit}} {{x.currency}}</view>
+<view class="line">原币毛额<input class="small" type="digit" value="{{form.gross}}" data-k="gross" bindinput="edit"/></view>
+<view class="line">原币税款<input class="small" type="digit" value="{{form.tax}}" data-k="tax" bindinput="edit"/></view>
+<view class="line">原币费用<input class="small" type="digit" value="{{form.fee}}" data-k="fee" bindinput="edit"/></view>
+<view class="line">折算汇率<input class="small" type="digit" value="{{form.rate}}" data-k="rate" bindinput="edit"/></view>
+<view class="sub">按明细折算 ¥ {{calculated}}。手填净额优先，清空后自动计算。</view>
+</view>
+<button class="full primary" bindtap="confirm">{{x.paid?'保存修改':'确认到账'}}</button>
+<button wx:if="{{x.paid}}" class="full danger" bindtap="undo">撤销确认</button>
+</view></scroll-view></view>

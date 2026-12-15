@@ -1,4 +1,6 @@
-# 息簿 · 微信原生小程序
+# 息簿 · 微信原生小程序 v0.2
+
+[原版 v0.1](https://github.com/kirira78/xibu-income/releases/tag/v0.1) · [线上行情](https://kirira78.github.io/xibu-income/market_data.json) · [更新说明](CHANGELOG.md)
 
 ## 1 目录和本地账本
 
@@ -29,11 +31,11 @@ node --test tests/*.js
 
 ## 3 使用小程序
 
-- [资产](miniprogram/pages/assets/index.js) 首屏为六类总估值、本年税后预计收入、总分红率。零估值显示 0.00%。股票按最新价折人民币，固定资产按现价值、缺省取成本，其他按本金或成本。无行情的持仓保留并提示。点 ＋ 录入，展开分类查看和删除各笔资产。每笔数量视为从买入日至今不变。
-- [日历](miniprogram/pages/calendar/index.js) 按除息日判断买入资格，派息日决定收入年份。日历显示本年及上年未结款，除息行不重复计钱。未公告时用去年同期推算，已有今年除息数据后取消今年推算。未知派息日暂用除息日并标待定。无历史分红不推算。非证券从首收日起等额分期，月末日期自动夹到当月最后一天。点击确认收款可录入实际人民币金额，未确认不自动算入已收。实收金额不随汇率或税率修改，累计仅统计已确认记录。
+- [资产](miniprogram/pages/assets/index.js) 首屏为六类总估值、本年税后预计收入、总分红率。零估值显示 0.00%。股票按最新价折人民币，固定资产按现价值、缺省取成本，其他按本金或成本。无行情的持仓保留并提示。点 ＋ 录入，展开分类查看和删除各笔资产。在持仓下点「加减仓 / 记录」，按日期录入数量变化，清仓后历史实收保留。
+- [日历](miniprogram/pages/calendar/index.js) 按除息日判断买入资格，派息日决定收入年份。日历显示本年、上年未结款及历史实收，除息行不重复计钱。未公告时用去年同期推算，公告优先按期次逐笔替换，缺少期次时按前后 45 天最近日期匹配。未知派息日暂用除息日并标待定。无历史分红不推算。非证券从首收日起等额分期，月末日期自动夹到当月最后一天。点击确认收款可录入实际人民币金额，未确认不自动算入已收。实收金额不随汇率或税率修改，累计仅统计已确认记录。
 - [选股](miniprogram/pages/screen/index.js) 搜索后点标的管理分组、设置目标股息率。[击球点](miniprogram/pages/detail/index.js) 用过去 12 个月每股税前分红除以目标股息率，按交易原币展示。点击 ＋ 创建分组。
 - [进度条](miniprogram/pages/progress/index.js) 按录入顺序分配年度收入，进度数字可超过 100%。[我的](miniprogram/pages/me/index.js) 设置百分数税率、手动汇率和备份。税率为用户指定的计算假设。基金免税账户固定为 0%。[计算引擎](miniprogram/utils/core.js) · [迷你折线图](miniprogram/components/spark/index.js) · [CSV 工具](miniprogram/utils/csv.js)
-- 持仓账单使用 UTF-8，保留前导零。以下可直接另存为 .csv。将文件发到微信聊天后在小程序内选择，确认后追加。账户代码可用 A_SHARE、HK_CONNECT_H、HK_CONNECT_RED、HK_OFFSHORE、US、FUND_TAX_FREE。
+- 持仓账单使用 UTF-8，保留前导零。以下可直接另存为 .csv。将文件发到微信聊天后在小程序内选择，预览后只追加选中行，重复行默认跳过。计税类型代码可用 A_SHARE、HK_CONNECT_H、HK_CONNECT_RED、HK_OFFSHORE、US、FUND_TAX_FREE。
 
 ```csv
 code,name,market,account_type,shares,buy_date,cost_price
@@ -46,6 +48,6 @@ code,name,market,account_type,shares,buy_date,cost_price
 
 1. 建立 GitHub 免费公开仓库，将项目内容连同隐藏的 .github 目录提交到默认分支。不要将整个 ZIP 当作单个文件上传。进入 Settings → Pages → Build and deployment → Source，选择 GitHub Actions。参考 [GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 2. 进入 Actions → Market → Run workflow。成功后打开部署地址下的 market_data.json 和 indices.json，确认两个 asof 一致。定时任务可能排队，仓库长期无活动时检查是否停用。
-3. 将 [miniprogram/config.js](miniprogram/config.js) 改为 `module.exports = 'https://用户名.github.io/仓库名'`，末尾不带 /。如使用用户主页仓库或自定义域名，直接填实际 Pages 根地址。
+3. 本项目已填入 kirira78 的 Pages 地址。自行部署时将 [miniprogram/config.js](miniprogram/config.js) 改为 `module.exports = 'https://用户名.github.io/仓库名'`，末尾不带 /。如使用用户主页仓库或自定义域名，直接填实际 Pages 根地址。
 4. [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html) → 导入项目，选择含 project.config.json 的根目录。touristappid 仅用于本地预览，上传需换成自己小程序的 AppID，无需开通云开发。编译后，在「我的」点刷新，查看同步状态及汇率日期。
 5. 开发工具「详情 → 本地设置」可勾选不校验合法域名。上传后在微信公众平台「版本管理」将开发版本设为体验版，添加体验成员。手机扫码打开，右上角「… → 开发调试 → 打开调试」后重新进入，确认同步状态。菜单与跳过校验能力取决于微信版本及成员权限，开发工具设置不会自动传到手机。若真机仍限制请求，需要配置可通过平台校验的 HTTPS request 合法域名，或用内置快照离线运行。无需提交正式发布审核。

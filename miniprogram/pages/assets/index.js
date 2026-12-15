@@ -1,9 +1,10 @@
+const {quantity}=require('../../utils/periods')
 const app=getApp(),c=require('../../utils/core'),{id}=require('../../utils/csv')
 const types=Object.keys(c.accounts).slice(0,-1)
 Page({
  data:{kinds:c.kinds,labels:types.map(k=>c.accounts[k]),freqs:['每月','每季','每年'],open:-1},
  onShow(){this.draw()},
- draw(){this.setData({...c.calc(app.db,app.q),status:app.status||'同步中',asof:app.q.asof.slice(0,10)})},
+ draw(){const {events,...overview}=c.calc(app.db,app.q);this.setData({...overview,status:app.status||'同步中',asof:app.q.asof.slice(0,10)})},
  toggle(e){const i=e.currentTarget.dataset.i;this.setData({open:this.data.open===i?-1:i})},
  add(){this.setData({show:true,kind:0,form:{date:c.iso(new Date()),freq:0,account:0},hits:[]})},
  close(){this.setData({show:false})},
@@ -30,9 +31,36 @@ Page({
   }
   if(app.save(d=>d.assets.push(a)))this.setData({show:false,open:kind})
  },
+ trade(e){
+  const a=app.db.assets.find(x=>x.id===e.currentTarget.dataset.id)
+  const today=c.iso(new Date())
+  this.setData({lot:a,today,tradeDate:today,mode:0,volume:'',available:quantity(a,today),modes:['加仓','减仓','清仓']})
+ },
+ changeTrade(e){
+  const k=e.currentTarget.dataset.k,v=e.detail.value
+  this.setData({[k]:k==='mode'?+v:v})
+  this.setData({available:quantity(this.data.lot,this.data.tradeDate)})
+ },
+ closeTrade(){this.setData({lot:null})},
+ record(){
+  const {lot,mode,tradeDate,volume,available}=this.data
+  const n=mode===2?available:+volume
+  if(!(n>0)||!Number.isFinite(n)||Number(n.toFixed(8))!==n)return app.toast('请输入有效数量，最多 8 位小数')
+  if(mode&&n>available)return app.toast('不能超过当日持仓')
+  if(app.save(d=>{
+   const a=d.assets.find(x=>x.id===lot.id)
+   a.trades=(a.trades||[]).concat({date:tradeDate,delta:mode?-n:n}).sort((a,b)=>a.date.localeCompare(b.date))
+  }))this.closeTrade()
+ },
+ undoTrade(e){
+  const id=this.data.lot.id,i=e.currentTarget.dataset.i
+  app.confirm('撤销这笔数量变动？已确认的收款保留。',()=>{
+   if(app.save(d=>d.assets.find(a=>a.id===id).trades.splice(i,1)))this.closeTrade()
+  })
+ },
  remove(e){
   const k=e.currentTarget.dataset.id
-  app.confirm('删除这笔资产及其收款记录？',()=>app.save(d=>{
+  app.confirm('仅用于纠正录入错误。将删除此资产、数量变动及所有收款记录。卖完股票请使用清仓，仍要删除吗？',()=>app.save(d=>{
    d.assets=d.assets.filter(a=>a.id!==k)
    for(const p in d.paid)if(p.startsWith(k+'|'))delete d.paid[p]
   }))

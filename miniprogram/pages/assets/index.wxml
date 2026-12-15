@@ -4,19 +4,20 @@
   <view class="sub">总持有金额 · CNY</view><view class="big">¥ {{total}}</view>
   <view class="row"><view><view class="sub">总预计收入 · 本年税后</view><view class="bold">¥ {{expected}}</view></view><view class="right"><view class="sub">总分红率</view><view class="bold">{{yieldRate}}%</view></view></view>
  </view>
+ <view class="card sub">证券本年应收 · 已公告或已收 ¥ {{announced}}<view>待公告推算 ¥ {{projected}} · 可在日历排除</view></view>
  <view class="sub">{{asof}} · {{status}}</view>
  <view class="warn" wx:if="{{missing}}">部分持仓缺行情，估值与收益可能不完整</view>
  <view class="section">资产分类</view>
  <view class="card" wx:for="{{cards}}" wx:key="name">
   <view bindtap="toggle" data-i="{{index}}">
    <view class="row"><text class="bold">{{item.name}}</text><text>¥ {{item.total}} {{open===index?'⌃':'⌄'}}</text></view>
-   <view class="row sub" style="margin-top:18rpx"><text>本年应收{{index?'':'股息'}} <text class="green">{{item.income}}</text></text><text>已收 {{item.paid}}</text></view>
+   <view class="sub">占总预计收入 {{item.weight}}%</view><view class="track" style="background:#edf2ea;height:10rpx;margin:10rpx 0"><view class="fill" style="background:#318867;width:{{item.weight}}%"></view></view><view class="row sub" style="margin-top:18rpx"><text>本年应收{{index?'':'股息'}} <text class="green">{{item.income}}</text></text><text>已收 {{item.paid}}</text></view>
    <view wx:if="{{!index}}" class="sub">累计总股息收入 ¥ {{item.all}}</view>
   </view>
   <block wx:if="{{open===index}}">
    <view class="empty" wx:if="{{!item.rows.length}}">点击右上角 ＋ 添加资产</view>
    <view wx:for="{{item.rows}}" wx:for-item="a" wx:key="id" class="line">
-    <view>{{a.name}}<view class="sub">{{a.key||a.model||a.date}} {{a.shares||''}}</view><view class="sub">{{a.quoteDate}} {{a.stale?'旧行情':''}}</view><text class="sub danger" bindtap="remove" data-id="{{a.id}}">删除</text></view>
+    <view>{{a.name}}<view class="sub">{{a.key||a.model||a.date}} {{a.shares||''}} {{!a.kind&&!a.shares?'已清仓':''}}</view><view class="sub">{{a.quoteDate}} {{a.stale?'旧行情':''}}</view><button wx:if="{{!a.kind}}" data-id="{{a.id}}" bindtap="trade">加减仓 / 记录</button> <text class="sub danger" bindtap="remove" data-id="{{a.id}}">纠错删除</text></view>
     <view class="right">市值 {{a.marketValue}}<view class="green">税后应收 {{a.net}}</view></view>
    </view>
   </block>
@@ -29,7 +30,7 @@
  <block wx:if="{{!kind}}">
   <view class="line" wx:for="{{hits}}" wx:key="key" data-key="{{item.key}}" bindtap="pick">{{item.name}} · {{item.key}}</view>
   <view class="sub">{{form.key||'仅搜索已同步证券池'}}</view>
-  账户类型<picker range="{{labels}}" value="{{form.account}}" data-k="account" bindchange="edit"><view class="field">{{labels[form.account]}} ▾</view></picker>
+  计税类型<picker range="{{labels}}" value="{{form.account}}" data-k="account" bindchange="edit"><view class="field">{{labels[form.account]}} ▾</view></picker>
   <input type="digit" placeholder="持仓数量" data-k="shares" bindinput="edit"/>
   买入时间 <text class="sub">开始计算股息的时间</text>
  </block>
@@ -44,4 +45,16 @@
  <input type="digit" value="{{form.cost||''}}" placeholder="{{kind?'本金或成本（选填）':'每股成本价（选填）'}}" data-k="cost" bindinput="edit"/>
  <button class="primary full" bindtap="submit">保存资产</button>
  <block wx:if="{{!kind}}"><button class="full" bindtap="load">导入 CSV 账单</button><view class="sub">可以截图持仓，让 AI 给你生成标准 CSV 文件后直接导入</view></block>
+</view></scroll-view></view>
+
+<view class="mask" wx:if="{{lot}}"><scroll-view class="sheet" scroll-y><view class="pad">
+<view class="row"><view class="bold">{{lot.name}} · 变动记录</view><button bindtap="closeTrade">关闭</button></view>
+<view class="line">{{lot.buy}} 首次买入 {{lot.shares}}</view>
+<view class="line" wx:for="{{lot.trades}}" wx:key="index">{{item.date}} {{item.delta>0?'+':''}}{{item.delta}}<text class="danger" data-i="{{index}}" bindtap="undoTrade">撤销</text></view>
+<view class="section">记录变动</view>
+<picker range="{{modes}}" value="{{mode}}" data-k="mode" bindchange="changeTrade"><view class="field">{{modes[mode]}} ▾</view></picker>
+<picker mode="date" start="{{lot.buy}}" end="{{today}}" value="{{tradeDate}}" data-k="tradeDate" bindchange="changeTrade"><view class="field">{{tradeDate}} ▾</view></picker>
+<view class="sub">当日持仓 {{available}} 份。按除息日当天变动后的数量计算。清仓保留历史收息，只记录数量，不连接券商。</view>
+<input wx:if="{{mode!==2}}" type="digit" data-k="volume" value="{{volume}}" placeholder="变动数量" bindinput="changeTrade"/>
+<button class="primary full" bindtap="record">记录{{modes[mode]}} {{mode===2?available:''}}</button>
 </view></scroll-view></view>

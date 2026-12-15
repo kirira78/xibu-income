@@ -3,11 +3,17 @@
 <scroll-view scroll-x class="tabs"><text wx:for="{{tabs}}" wx:key="*this" data-i="{{index}}" bindtap="select" class="pill {{!s&&tab===index?'active':''}}">{{item}}</text></scroll-view>
 <view class="row" wx:if="{{custom&&!s}}"><button bindtap="group" data-rename="1">重命名</button><button class="danger" bindtap="remove">删除分组</button></view>
 <view class="sub">{{source}}</view></view>
-<view class="empty" wx:if="{{!rows.length}}">{{s?'当前证券池无匹配':'搜索证券，进入详情加入分组'}}</view>
+<view class="row"><button bindtap="panel">筛选</button><picker value="{{order}}" range="{{sorts}}" bindchange="sort"><view class="green">{{sorts[order]}} ▾</view></picker><button bindtap="reset">清空</button></view>
+<form wx:if="{{panelOpen}}" bindsubmit="apply"><view class="card">
+<view class="line" wx:for="{{fields}}" wx:key="k">{{item.label}}<input class="small" type="digit" name="{{item.k}}" value="{{filters[item.k]||''}}" placeholder="不限"/></view>
+<view class="sub">场外基金仅筛股息率。五年利润最多比较四个年度区间，缺少所需数据单列。</view>
+<button class="full primary" form-type="submit">应用条件</button></view></form>
+<view class="sub" style="margin-top:20rpx">命中 {{hits}} · 未命中 {{rejected}} · 资料不足 {{missing}}</view>
+<view class="empty"  wx:if="{{!rows.length}}">{{rejected||missing?'可清空筛选条件':s?'当前证券池无匹配':'搜索证券，进入详情加入分组'}}</view>
 <view wx:for="{{rows}}" wx:key="key" class="card" bindtap="go" data-key="{{item.key}}">
  <view class="row"><view class="bold">{{item.name}}</view><text class="green">{{item.yield}}</text></view>
  <view class="row sub"><text>{{item.key}} {{item.stale?'行情未更新':''}}</text>股息率 TTM</view>
  <view class="row" wx:if="{{!item.fund}}" style="margin-top:24rpx">
  <view><view class="sub">ROE %</view>{{item.roe}}</view><view><view class="sub">PE</view>{{item.pe}}</view><view><view class="sub">PB</view>{{item.pb}}</view>
- <view class="sub"><view>净利润 · {{item.profits.length}}年</view><spark points="{{item.profits}}"/></view></view>
+ <view class="sub"><view>利润 {{item.profits.length}} 年 · 连增 {{item.growth}}</view><spark points="{{item.profits}}"/></view></view>
 </view><view class="sub" wx:if="{{more}}">上滑查看更多</view></view>

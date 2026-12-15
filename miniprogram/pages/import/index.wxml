@@ -1,0 +1,15 @@
+<view class="page"><view class="title">核对持仓</view>
+<picker range="{{modes}}" value="{{mode}}" bindchange="change" data-k="mode"><view class="card">{{modes[mode]}} ▾</view></picker>
+<view wx:if="{{mode}}" class="card">快照日期<picker mode="date" value="{{date}}" end="{{today}}" data-k="date" bindchange="change"><view class="field">{{date}} ▾</view></picker>
+<view class="sub">同证券和计税类型按差额记录增减仓，保留原买入日期、成本和实收。新标的按表中买入日期新增。未列出或多批次的持仓不动。</view></view>
+<view class="hero">选中 {{count}} 笔 · 疑似重复 {{duplicates}} · 异常 {{invalid}}
+<view class="sub">总持有金额（元）</view>{{old}} → {{next}}
+<view class="sub">本年预计收入（元）</view>{{income}} → {{expected}}</view>
+<view class="sub">追加时同证券、税务类型、日期和数量视为疑似重复，默认跳过。可逐笔改选。异常行不能导入，缺行情不计估值。返回即取消。</view>
+<view class="card" wx:for="{{lines}}" wx:key="i" data-i="{{index}}" bindtap="toggle">
+<view class="danger" wx:if="{{item.error}}">第 {{index+2}} 行 · {{item.error}}</view>
+<block wx:else><view class="row">{{item.asset.name}} · {{item.asset.key}}<text class="green">{{item.selected?'✓ 选中':'跳过'}}</text></view>
+<view class="sub">{{item.asset.buy}} · {{item.asset.shares}} 份 · 成本 {{item.asset.cost}}</view>
+<view wx:if="{{item.target}}" class="green">快照调整 {{item.delta>0?'+':''}}{{item.delta}} 份</view>
+<text class="warn">{{item.duplicate?'疑似重复 ':''}}{{item.missing?'缺行情':''}}</text></block></view>
+<button class="primary full" bindtap="submit" disabled="{{!count}}">确认写入 {{count}} 笔</button></view>
