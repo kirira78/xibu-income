@@ -1,0 +1,9 @@
+<view class="page"><view class="title">收息日历</view>
+<view class="pill {{filter===index?'active':''}}" wx:for="{{tabs}}" wx:key="*this" data-i="{{index}}" bindtap="filter">{{item}}</view>
+<view class="card sub">本年及上年未结款项 · 税后 CNY。除息仅标记资格，派息日待定时暂列在除息日。点击收款项确认实际金额。</view>
+<view class="empty" wx:if="{{!events.length}}">暂无相关收息记录</view>
+<view class="card row" wx:for="{{events}}" wx:key="uid">
+ <view><view class="sub">{{item.date}} · {{item.type}}</view><view class="bold">{{item.name}}</view><text class="warn" wx:if="{{item.estimate}}">推算或日期待定</text></view>
+ <view class="right"><view class="green">{{item.paid?'已收':'预计'}} ¥ {{item.amount}}</view>
+ <button wx:if="{{item.can}}" bindtap="mark" data-i="{{index}}">{{item.paid?'撤销':'确认收款'}}</button></view>
+</view></view>

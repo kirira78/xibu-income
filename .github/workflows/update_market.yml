@@ -1,0 +1,36 @@
+name: Market
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 22 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: market-pages
+jobs:
+  publish:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/requirements.txt
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: python scripts/update.py
+        env:
+          SP50_URL: ${{ vars.SP50_URL }}
+          PREVIOUS: ${{ steps.pages.outputs.base_url }}
+      - run: python tests/check.py && node --test tests/*.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deploy

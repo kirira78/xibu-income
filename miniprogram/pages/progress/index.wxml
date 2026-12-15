@@ -1,0 +1,11 @@
+<view class="page"><view class="title">生活覆盖进度</view>
+<view class="hero"><view class="sub">本年被动收入覆盖率</view><view class="big">{{pct}}%</view>
+<view class="track"><view class="fill" style="width:{{width}}%"></view></view>
+<view class="sub">预计收入 ¥ {{income}} / 年总生活支出 ¥ {{total}}</view></view>
+<view class="section">日常支出</view><view class="sub">按录入顺序依次分配本年税后收入</view>
+<view class="card" wx:if="{{rows.length}}"><view class="line" wx:for="{{rows}}" wx:key="id">
+<view>{{item.name}}<view class="sub">¥ {{item.annual}} / 年</view></view><text class="green">{{item.status}}</text><text class="danger" data-i="{{index}}" bindtap="remove">删除</text></view></view>
+<view class="card"><input placeholder="吃饭、交通、教育、居住、医疗…" value="{{name}}" data-k="name" bindinput="edit"/>
+<picker range="{{options}}" bindchange="edit" data-k="period" value="{{period}}"><view class="field">{{options[period]}} ▾</view></picker>
+<input type="digit" placeholder="金额（元）" value="{{amount}}" data-k="amount" bindinput="edit"/>
+<button class="primary full" bindtap="add">＋ 添加支出</button></view></view>

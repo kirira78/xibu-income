@@ -1,0 +1,47 @@
+<view class="page">
+ <view class="row"><view class="title">我的资产</view><button class="primary plus" bindtap="add">＋</button></view>
+ <view class="hero">
+  <view class="sub">总持有金额 · CNY</view><view class="big">¥ {{total}}</view>
+  <view class="row"><view><view class="sub">总预计收入 · 本年税后</view><view class="bold">¥ {{expected}}</view></view><view class="right"><view class="sub">总分红率</view><view class="bold">{{yieldRate}}%</view></view></view>
+ </view>
+ <view class="sub">{{asof}} · {{status}}</view>
+ <view class="warn" wx:if="{{missing}}">部分持仓缺行情，估值与收益可能不完整</view>
+ <view class="section">资产分类</view>
+ <view class="card" wx:for="{{cards}}" wx:key="name">
+  <view bindtap="toggle" data-i="{{index}}">
+   <view class="row"><text class="bold">{{item.name}}</text><text>¥ {{item.total}} {{open===index?'⌃':'⌄'}}</text></view>
+   <view class="row sub" style="margin-top:18rpx"><text>本年应收{{index?'':'股息'}} <text class="green">{{item.income}}</text></text><text>已收 {{item.paid}}</text></view>
+   <view wx:if="{{!index}}" class="sub">累计总股息收入 ¥ {{item.all}}</view>
+  </view>
+  <block wx:if="{{open===index}}">
+   <view class="empty" wx:if="{{!item.rows.length}}">点击右上角 ＋ 添加资产</view>
+   <view wx:for="{{item.rows}}" wx:for-item="a" wx:key="id" class="line">
+    <view>{{a.name}}<view class="sub">{{a.key||a.model||a.date}} {{a.shares||''}}</view><view class="sub">{{a.quoteDate}} {{a.stale?'旧行情':''}}</view><text class="sub danger" bindtap="remove" data-id="{{a.id}}">删除</text></view>
+    <view class="right">市值 {{a.marketValue}}<view class="green">税后应收 {{a.net}}</view></view>
+   </view>
+  </block>
+ </view>
+</view>
+<view wx:if="{{show}}" class="mask"><scroll-view scroll-y class="sheet"><view class="pad">
+ <view class="row"><view class="title">添加资产</view><button bindtap="close">关闭</button></view>
+ <picker range="{{kinds}}" value="{{kind}}" bindchange="kind"><view class="field">{{kinds[kind]}} ▾</view></picker>
+ <input value="{{form.name||''}}" bindinput="edit" data-k="name" placeholder="{{!kind?'输入简称或代码，选择搜索结果':kind===3?'资产名称 · 房产可填房屋所在地':'资产名称'}}"/>
+ <block wx:if="{{!kind}}">
+  <view class="line" wx:for="{{hits}}" wx:key="key" data-key="{{item.key}}" bindtap="pick">{{item.name}} · {{item.key}}</view>
+  <view class="sub">{{form.key||'仅搜索已同步证券池'}}</view>
+  账户类型<picker range="{{labels}}" value="{{form.account}}" data-k="account" bindchange="edit"><view class="field">{{labels[form.account]}} ▾</view></picker>
+  <input type="digit" placeholder="持仓数量" data-k="shares" bindinput="edit"/>
+  买入时间 <text class="sub">开始计算股息的时间</text>
+ </block>
+ <block wx:else>
+  <input wx:if="{{kind===3}}" placeholder="型号或面积" data-k="model" bindinput="edit"/>
+  <input type="digit" placeholder="{{kind===3?'年租金（元）':'预计年收益（元）'}}" data-k="annual" bindinput="edit"/>
+  <input wx:if="{{kind===3}}" type="digit" placeholder="现价值（选填）" data-k="value" bindinput="edit"/>
+  收款频率<picker range="{{freqs}}" value="{{form.freq}}" data-k="freq" bindchange="edit"><view class="field">{{freqs[form.freq]}} ▾</view></picker>
+  首次收款日
+ </block>
+ <picker mode="date" value="{{form.date}}" bindchange="edit" data-k="date"><view class="field">{{form.date}} ▾</view></picker>
+ <input type="digit" value="{{form.cost||''}}" placeholder="{{kind?'本金或成本（选填）':'每股成本价（选填）'}}" data-k="cost" bindinput="edit"/>
+ <button class="primary full" bindtap="submit">保存资产</button>
+ <block wx:if="{{!kind}}"><button class="full" bindtap="load">导入 CSV 账单</button><view class="sub">可以截图持仓，让 AI 给你生成标准 CSV 文件后直接导入</view></block>
+</view></scroll-view></view>

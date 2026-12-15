@@ -1,0 +1,11 @@
+<view class="page"><view class="title">我的</view>
+<form bindsubmit="save">
+<view class="section">税率设置 · %</view><view class="card">
+<view class="line" wx:for="{{taxes}}" wx:key="k">{{item.name}}<input name="{{item.k}}" class="small" type="digit" value="{{item.value}}"/></view></view>
+<view class="section">汇率 · 折合人民币</view>
+<view class="card"><view class="row sub">{{date}} · {{status}}<button bindtap="refresh">刷新</button></view>
+<view class="line" wx:for="{{rates}}" wx:key="k"><view>{{item.k}} / CNY · {{item.manual||item.rate}}<view class="sub">{{item.date}} {{item.manual?'手动':'自动'}}</view></view><input class="small" name="{{item.k}}" value="{{item.manual}}" placeholder="自动" type="digit"/></view>
+<view class="sub">清空手动汇率后保存，即恢复自动更新。已确认实收金额保持不变。</view>
+<button class="primary full" form-type="submit">保存设置</button></view></form>
+<view class="section">本地备份</view><view class="card"><view class="sub">账本仅存本机。清理微信缓存或更换设备前，请先将备份发给自己。</view>
+<button class="full" bindtap="backup">导出完整 CSV</button><button class="full" bindtap="load">恢复备份 / 导入持仓</button></view></view>

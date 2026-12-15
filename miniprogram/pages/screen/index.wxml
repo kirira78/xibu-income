@@ -1,0 +1,13 @@
+<view class="page"><view class="row"><view class="title">红利选股</view><button class="plus primary" bindtap="group">＋</button></view>
+<view class="card"><input placeholder="搜索代码、简称、ETF 或基金" value="{{s}}" bindinput="search"/>
+<scroll-view scroll-x class="tabs"><text wx:for="{{tabs}}" wx:key="*this" data-i="{{index}}" bindtap="select" class="pill {{!s&&tab===index?'active':''}}">{{item}}</text></scroll-view>
+<view class="row" wx:if="{{custom&&!s}}"><button bindtap="group" data-rename="1">重命名</button><button class="danger" bindtap="remove">删除分组</button></view>
+<view class="sub">{{source}}</view></view>
+<view class="empty" wx:if="{{!rows.length}}">{{s?'当前证券池无匹配':'搜索证券，进入详情加入分组'}}</view>
+<view wx:for="{{rows}}" wx:key="key" class="card" bindtap="go" data-key="{{item.key}}">
+ <view class="row"><view class="bold">{{item.name}}</view><text class="green">{{item.yield}}</text></view>
+ <view class="row sub"><text>{{item.key}} {{item.stale?'行情未更新':''}}</text>股息率 TTM</view>
+ <view class="row" wx:if="{{!item.fund}}" style="margin-top:24rpx">
+ <view><view class="sub">ROE %</view>{{item.roe}}</view><view><view class="sub">PE</view>{{item.pe}}</view><view><view class="sub">PB</view>{{item.pb}}</view>
+ <view class="sub"><view>净利润 · {{item.profits.length}}年</view><spark points="{{item.profits}}"/></view></view>
+</view><view class="sub" wx:if="{{more}}">上滑查看更多</view></view>

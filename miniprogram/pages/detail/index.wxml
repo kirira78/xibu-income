@@ -1,0 +1,7 @@
+<view class="page"><view class="title">{{name}}</view><view class="sub">{{key}}</view>
+<view class="hero"><view class="sub">过去 12 个月每股税前分红 · {{currency}}</view><view class="big">{{cash}}</view></view>
+<view class="section">击球点 · {{currency}}</view>
+<view class="card"><view class="row sub">目标股息率<text>目标买入价</text><text>管理</text></view>
+<view class="line" wx:for="{{levels}}" wx:key="rate">{{item.rate}}%<text class="bold">{{item.price}}</text><view><text class="green" bindtap="change" data-i="{{index}}">修改　</text><text class="danger" bindtap="remove" data-i="{{index}}">删除</text></view></view>
+<button class="full" bindtap="change">＋ 新增档位</button></view>
+<view class="section">加入分组</view><view class="card"><view class="line" wx:for="{{groups}}" wx:key="name" bindtap="toggle" data-i="{{index}}">{{item.name}}<text class="green">{{item.on?'✓ 已加入':'＋ 加入'}}</text></view></view></view>

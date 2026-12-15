@@ -1,0 +1,1 @@
+<canvas wx:if="{{points.length>1}}" class="spark" style="width:140rpx;height:54rpx" type="2d"></canvas><text wx:else>—</text>
