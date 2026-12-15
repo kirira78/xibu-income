@@ -55,18 +55,24 @@ def enrich(get, k, d, fx):
         print('annual',k,str(e)[:80])
     try:
         events={x['ex']:x for x in d['dividends']}
-        def add(ex,pay,amount):
+        def add(ex,pay,amount,info):
             if ex in events:
                 if pay:
                     events[ex]['pay']=pay
             elif amount and amount>0:
                 events[ex]=dict(ex=ex,pay=pay,amount=amount)
+            if ex in events:
+                if re.search(r'特别|特殊|额外|special|extra',info,re.I):
+                    events[ex]['special']=True
+                period=re.search(r'年度分配|中期分配|一季度分配|三季度分配|半年报|一季报|三季报|年报',info)
+                if period:
+                    events[ex]['period']=period[0]
         if market=='US':
             raw=get('https://api.nasdaq.com/api/quote/'+c+'/dividends',assetclass='etf' if c=='SCHD' else 'stocks').json()
             fmt=lambda s:datetime.strptime(s,'%m/%d/%Y').date().isoformat()
             for row in raw['data']['dividends']['rows'] or []:
                 if all(re.fullmatch(r'\d{2}/\d{2}/\d{4}',row.get(field) or '') for field in ('exOrEffDate','paymentDate')) and re.fullmatch(r'[$]?[0-9.]+',row.get('amount') or ''):
-                    add(fmt(row['exOrEffDate']),fmt(row['paymentDate']),float(row['amount'].strip('$')))
+                    add(fmt(row['exOrEffDate']),fmt(row['paymentDate']),float(row['amount'].strip('$')),str(row.get('type')))
         else:
             for row in report('RPT_F10_DIVIDEND_MAIN' if market=='A' else 'RPT_HKF10_MAIN_DIVBASIC'):
                 ex=(row.get('EX_DIVIDEND_DATE') or '')[:10].replace('/','-')
@@ -81,7 +87,7 @@ def enrich(get, k, d, fx):
                 else:
                     match=re.search(r'每股派(?:港币|港元)([0-9.]+)元',row.get('PLAN_EXPLAIN') or '')
                     amount=float(match[1]) if match else None
-                add(ex,pay,amount)
+                add(ex,pay,amount,' '.join(str(row.get(k,'')) for k in ('REPORT_TYPE','REPORT_DATE','PLAN_EXPLAIN','IMPL_PLAN_PROFILE')))
         d['dividends']=[events[x] for x in sorted(events)]
     except Exception as e:
         print('dates',k,str(e)[:80])

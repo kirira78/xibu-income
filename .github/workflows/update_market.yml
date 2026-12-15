@@ -1,5 +1,8 @@
 name: Market
 on:
+  push:
+    branches: [main]
+    paths: ['scripts/**']
   workflow_dispatch:
   schedule:
     - cron: '37 22 * * *'
