@@ -31,6 +31,7 @@ jobs:
         env:
           SP50_URL: ${{ vars.SP50_URL }}
           PREVIOUS: ${{ steps.pages.outputs.base_url }}
+      - run: python scripts/catalog.py
       - run: python tests/check.py && node --test tests/*.js
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';form-action 'none';base-uri 'none'">
+<title>被动钱罐 · 本地 CSV</title>
+<style>body{font:17px/1.65 system-ui;background:#f4f6f1;color:#16392f;max-width:600px;padding:5vw;margin:auto}article{padding:24px;border-radius:24px;background:white}button,a{background:#00694f;color:white;padding:12px 20px;text-decoration:none;border-radius:18px;border:none;font:inherit}textarea{display:block;width:100%;height:210px;margin:20px 0;border:1px solid #ccc;border-radius:10px}input{max-width:100%}p{color:#50695f}</style>
+<h1>被动钱罐</h1><article><h2>从本地选择 CSV</h2><p>选择 UTF-8 文件后，复制内容，回到小程序「导入 CSV」页面粘贴并预览。文件只在此浏览器中读取，页面不会上传内容。</p>
+<input type="file" id="file" accept=".csv,text/csv"><textarea id="data" readonly placeholder="文件内容将在这里显示"></textarea>
+<button id="copy">复制内容</button> <a download="holdings.csv" href="./holdings.csv">下载模板</a><p id="status"></p></article>
+<script>
+const field=document.querySelector('#data'),statusLine=document.querySelector('#status')
+document.querySelector('#file').onchange=async function(){
+ field.value='';statusLine.textContent=''
+ if(!this.files.length)return
+ try{field.value=await this.files[0].text()}catch(e){statusLine.textContent='读取失败，请选择 UTF-8 CSV'}
+}
+document.querySelector('#copy').onclick=async()=>{
+ if(!field.value)return
+ try{await navigator.clipboard.writeText(field.value);statusLine.textContent='已复制，可返回小程序粘贴。'}
+ catch(e){field.select();statusLine.textContent='请手动复制已选择的文字。'}
+}
+</script></html>
